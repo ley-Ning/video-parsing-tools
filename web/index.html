@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NAS 视频兼容测试台</title>
+    <title>NAS 视频工具箱</title>
     <style>
       :root {
         --bg: #f3f6f8;
@@ -33,81 +33,157 @@
       }
 
       .shell {
-        width: min(1200px, 96vw);
-        margin: 24px auto;
+        width: min(1000px, 96vw);
+        margin: 20px auto;
         padding-bottom: 24px;
       }
 
       .hero {
         background: linear-gradient(120deg, #083d49, #0d7a79 55%, #0a5e73);
         color: #e9fbff;
-        border-radius: 20px;
-        padding: 24px;
+        border-radius: 16px;
+        padding: 20px 24px;
         box-shadow: var(--shadow);
-        animation: rise 0.6s ease-out;
       }
 
       .hero h1 {
         margin: 0;
         font-family: "Noto Serif SC", "STSong", serif;
         letter-spacing: 0.06em;
-        font-size: clamp(24px, 4vw, 34px);
+        font-size: clamp(22px, 4vw, 30px);
       }
 
       .hero p {
-        margin: 12px 0 0;
+        margin: 10px 0 0;
         opacity: 0.9;
-        line-height: 1.6;
+        line-height: 1.5;
+        font-size: 14px;
       }
 
-      .tips {
-        margin-top: 16px;
+      /* Tab 样式 */
+      .tabs {
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .tag {
-        font-size: 12px;
-        border: 1px solid rgba(233, 251, 255, 0.4);
-        border-radius: 999px;
-        padding: 4px 10px;
-      }
-
-      .grid {
+        gap: 4px;
         margin-top: 16px;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 14px;
+        background: var(--panel);
+        border-radius: 12px 12px 0 0;
+        border: 1px solid var(--line);
+        border-bottom: none;
+        padding: 8px 12px 0;
       }
 
+      .tab-btn {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        border-radius: 8px 8px 0 0;
+        transition: all 0.2s ease;
+        position: relative;
+      }
+
+      .tab-btn:hover {
+        color: var(--accent);
+        background: rgba(13, 122, 121, 0.06);
+      }
+
+      .tab-btn.active {
+        color: var(--accent);
+        background: var(--panel);
+        font-weight: 600;
+      }
+
+      .tab-btn.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 3px 3px 0 0;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* 卡片样式 */
       .card {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 18px;
-        padding: 14px;
+        border-radius: 0 0 16px 16px;
+        padding: 20px;
         box-shadow: 0 8px 24px rgba(12, 31, 37, 0.06);
       }
 
-      .card h2 {
-        margin: 2px 0 10px;
-        font-size: 16px;
+      .card-section {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
       }
 
-      .row {
+      .card-section:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(130deg, var(--accent), var(--accent-2));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .section-title h3 {
+        margin: 0;
+        font-size: 16px;
+        color: var(--ink);
+      }
+
+      .section-title .hint {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* 表单样式 */
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field-row {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      .field {
-        margin-bottom: 10px;
+        gap: 12px;
       }
 
       label {
         display: block;
         color: var(--muted);
-        margin-bottom: 4px;
+        margin-bottom: 6px;
         font-size: 13px;
       }
 
@@ -116,29 +192,30 @@
         width: 100%;
         border: 1px solid var(--line);
         border-radius: 10px;
-        padding: 10px 11px;
+        padding: 10px 12px;
         font-size: 14px;
         color: var(--ink);
         background: #fff;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
       }
 
-      .line {
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(13, 122, 121, 0.15);
+      }
+
+      input::placeholder {
+        color: #a0b0b8;
+      }
+
+      /* 按钮样式 */
+      .btn-row {
         display: flex;
-        align-items: center;
         gap: 10px;
         flex-wrap: wrap;
-      }
-
-      .check {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        color: var(--muted);
-      }
-
-      .check input {
-        width: auto;
+        margin-top: 16px;
       }
 
       button {
@@ -146,61 +223,65 @@
         border-radius: 10px;
         background: linear-gradient(130deg, var(--accent), var(--accent-2));
         color: #fff;
-        padding: 10px 14px;
+        padding: 12px 20px;
         cursor: pointer;
         font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
       }
 
-      button:hover {
-        filter: brightness(1.04);
+      button:hover:not(:disabled) {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
       }
 
-      .status {
-        margin: 14px 0;
-        background: #fff9ec;
-        color: var(--warn);
-        border: 1px solid #f2d7a5;
-        border-radius: 12px;
-        padding: 10px 12px;
-        min-height: 42px;
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+        transform: none;
       }
 
-      .status.ok {
-        background: #effaf2;
-        color: var(--ok);
-        border-color: #cde6d3;
+      button.secondary {
+        background: #edf5f7;
+        color: var(--accent-2);
+        border: 1px solid #c0d4dc;
       }
 
-      .status.bad {
-        background: #fff1f1;
-        color: var(--bad);
-        border-color: #f0cccc;
+      button.secondary:hover:not(:disabled) {
+        background: #e4f0f4;
       }
 
-      .upload-card {
-        margin-top: 14px;
+      button.danger {
+        background: linear-gradient(130deg, #b13a35, #8f2f2b);
       }
 
+      /* 上传区域 */
       .dropzone {
-        margin-top: 10px;
+        margin-top: 8px;
         border: 2px dashed #7ab2be;
-        border-radius: 14px;
-        min-height: 96px;
+        border-radius: 12px;
+        min-height: 80px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
         color: var(--muted);
-        padding: 14px;
+        padding: 16px;
         background: linear-gradient(180deg, #f7fbfc, #eef6f8);
-        transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        transition: all 0.2s ease;
         cursor: pointer;
+        font-size: 14px;
+      }
+
+      .dropzone:hover {
+        border-color: var(--accent);
+        background: #e3f3f6;
       }
 
       .dropzone.dragover {
         border-color: var(--accent);
-        background: #e3f3f6;
-        transform: translateY(-1px);
+        background: #d4ebee;
+        transform: scale(1.01);
       }
 
       .dropzone.uploading {
@@ -208,286 +289,579 @@
         background: #e8f7f0;
       }
 
-      .upload-meta {
+      .dropzone.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .upload-info {
         margin-top: 10px;
+        padding: 10px 12px;
+        background: #f0f7f8;
+        border-radius: 8px;
+        font-size: 13px;
         color: var(--muted);
+      }
+
+      /* 高级选项 */
+      .advanced-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 10px 0;
+        border-top: 1px dashed var(--line);
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 13px;
+        user-select: none;
+      }
+
+      .advanced-toggle:hover {
+        color: var(--accent);
+      }
+
+      .advanced-toggle::before {
+        content: "▶";
+        font-size: 10px;
+        transition: transform 0.2s ease;
+      }
+
+      .advanced-toggle.open::before {
+        transform: rotate(90deg);
+      }
+
+      .advanced-options {
+        display: none;
+        margin-top: 12px;
+        padding: 14px;
+        background: #f8fbfc;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+
+      .advanced-options.open {
+        display: block;
+      }
+
+      .check-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .check-item input {
+        width: auto;
+        cursor: pointer;
+      }
+
+      /* 状态提示 */
+      .status-bar {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .status-bar.pending {
+        background: #fff9ec;
+        color: var(--warn);
+        border: 1px solid #f2d7a5;
+      }
+
+      .status-bar.ok {
+        background: #effaf2;
+        color: var(--ok);
+        border-color: #cde6d3;
+      }
+
+      .status-bar.bad {
+        background: #fff1f1;
+        color: var(--bad);
+        border-color: #f0cccc;
+      }
+
+      .status-icon {
+        font-size: 18px;
+      }
+
+      /* 结果区域 */
+      .result-card {
+        margin-top: 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .result-header h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .result-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .result-actions button {
+        padding: 6px 12px;
         font-size: 12px;
       }
 
-      .result {
+      .result-body {
         background: #0c1f26;
         color: #e8f7fb;
-        border-radius: 14px;
+        border-radius: 10px;
         padding: 14px;
-        min-height: 220px;
-        max-height: 48vh;
+        max-height: 350px;
         overflow: auto;
         font-family: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", monospace;
-        font-size: 12.5px;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      /* 兼容性结果展示 */
+      .compat-result {
+        padding: 14px;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+
+      .compat-result.ok {
+        background: #effaf2;
+        border: 1px solid #cde6d3;
+      }
+
+      .compat-result.bad {
+        background: #fff1f1;
+        border: 1px solid #f0cccc;
+      }
+
+      .compat-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .compat-title.ok {
+        color: var(--ok);
+      }
+
+      .compat-title.bad {
+        color: var(--bad);
+      }
+
+      .compat-detail {
+        font-size: 13px;
+        color: var(--muted);
         line-height: 1.6;
       }
 
-      .result strong {
-        color: #a8f3ff;
+      .compat-detail code {
+        background: rgba(0,0,0,0.06);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: inherit;
       }
 
-      @keyframes rise {
-        from {
-          transform: translateY(8px);
-          opacity: 0;
-        }
-        to {
-          transform: translateY(0);
-          opacity: 1;
-        }
+      /* 快捷工具栏 */
+      .toolbar {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
       }
 
-      @media (max-width: 760px) {
-        .row {
+      .toolbar button {
+        padding: 10px 16px;
+      }
+
+      .runtime-info {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* 响应式 */
+      @media (max-width: 640px) {
+        .field-row {
           grid-template-columns: 1fr;
         }
+
+        .tabs {
+          flex-direction: column;
+          border-radius: 12px;
+          padding: 8px;
+        }
+
+        .tab-btn {
+          border-radius: 8px;
+        }
+
+        .tab-btn.active::after {
+          display: none;
+        }
+
+        .btn-row {
+          flex-direction: column;
+        }
+
+        .btn-row button {
+          width: 100%;
+        }
+      }
+
+      /* 动画 */
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .tab-content.active {
+        animation: fadeIn 0.3s ease;
       }
     </style>
   </head>
   <body>
     <main class="shell">
       <section class="hero">
-        <h1>NAS 视频兼容测试台</h1>
-        <p>
-          这个页面会调用本地 Python 服务，直接执行 inspect/transcode/batch/retry-failed，
-          可用于快速验证你的视频是否兼容 NAS。
-        </p>
-        <div class="tips">
-          <span class="tag">先启动服务：python3 src/video_nas_web.py</span>
-          <span class="tag">API 健康检查：/api/health</span>
-          <span class="tag">本地端口默认：8765</span>
+        <h1>NAS 视频工具箱</h1>
+        <p>检查视频是否兼容 NAS 播放，或将不兼容的视频转换为标准格式。支持单个文件和批量处理。</p>
+      </section>
+
+      <!-- 快捷工具栏 -->
+      <div class="toolbar">
+        <button id="health-btn" class="secondary" type="button">检查服务状态</button>
+        <span class="runtime-info" id="runtime">等待操作...</span>
+      </div>
+
+      <!-- Tab 导航 -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="single">单个文件</button>
+        <button class="tab-btn" data-tab="batch">批量处理</button>
+      </div>
+
+      <!-- 单个文件 Tab -->
+      <div id="tab-single" class="tab-content active">
+        <div class="card">
+          <!-- 步骤1: 上传/选择文件 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">1</span>
+              <h3>选择视频文件</h3>
+            </div>
+            <p style="margin: 0 0 10px; font-size: 13px; color: var(--muted);">拖拽视频到下方区域，或在输入框中填写本地文件路径</p>
+            <input id="upload-input" type="file" accept=".mp4,.mov,.m4v,.mkv,.avi,video/*" hidden />
+            <div id="dropzone" class="dropzone">拖拽视频到这里，或点击选择文件</div>
+            <div id="upload-info" class="upload-info" style="display: none;"></div>
+            <div class="field" style="margin-top: 12px;">
+              <label>或手动输入文件路径</label>
+              <input id="manual-path" placeholder="例如: D:\Videos\my_video.mp4" />
+            </div>
+          </div>
+
+          <!-- 步骤2: 检查视频 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">2</span>
+              <h3>检查视频兼容性</h3>
+              <span class="hint">检测视频能否在 NAS 正常播放</span>
+            </div>
+            <form id="inspect-form" data-api="/api/inspect">
+              <input type="hidden" name="input" id="inspect-input" />
+              <div class="btn-row">
+                <button type="submit" id="inspect-btn">检查视频</button>
+              </div>
+            </form>
+            <div id="compat-display" style="display: none;"></div>
+          </div>
+
+          <!-- 步骤3: 转换视频 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">3</span>
+              <h3>转换视频格式</h3>
+              <span class="hint">将不兼容的视频转为 NAS 标准格式</span>
+            </div>
+            <form id="transcode-form" data-api="/api/transcode">
+              <input type="hidden" name="input" id="transcode-input" />
+              <div class="field">
+                <label>输出文件路径</label>
+                <input name="output" id="transcode-output" placeholder="自动生成（原文件名_nas.mp4）" />
+              </div>
+
+              <div class="advanced-toggle" id="advanced-toggle-single">高级选项</div>
+              <div class="advanced-options" id="advanced-single">
+                <div class="field-row">
+                  <div class="field">
+                    <label>画质参数 (CRF)</label>
+                    <input name="crf" value="22" />
+                    <small style="color: var(--muted); font-size: 11px;">数值越小画质越好，范围 18-28</small>
+                  </div>
+                  <div class="field">
+                    <label>转码速度</label>
+                    <select name="preset">
+                      <option value="fast">快速（文件较大）</option>
+                      <option value="medium" selected>平衡</option>
+                      <option value="slow">慢速（文件较小）</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="check-row">
+                  <label class="check-item"><input type="checkbox" name="overwrite" /> 覆盖已存在的文件</label>
+                  <label class="check-item"><input type="checkbox" name="dry_run" /> 仅模拟（不实际执行）</label>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" id="transcode-btn">开始转换</button>
+              </div>
+            </form>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <div id="status" class="status">等待执行...</div>
+      <!-- 批量处理 Tab -->
+      <div id="tab-batch" class="tab-content">
+        <div class="card">
+          <!-- 批量检查 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">1</span>
+              <h3>批量检查视频</h3>
+              <span class="hint">扫描整个文件夹，找出不兼容的视频</span>
+            </div>
+            <form id="batch-inspect-form" data-api="/api/batch-inspect">
+              <div class="field">
+                <label>视频文件夹路径</label>
+                <input name="input_dir" placeholder="例如: D:\Videos" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>文件类型</label>
+                  <input name="ext" value="mp4,mov,m4v,mkv,avi" />
+                </div>
+                <div class="field">
+                  <label>报告保存路径（可选）</label>
+                  <input name="report_json" placeholder="例如: D:\report.json" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit">开始扫描</button>
+              </div>
+            </form>
+          </div>
 
-      <section class="card upload-card">
-        <h2>拖拽上传视频</h2>
-        <p style="margin: 0; color: var(--muted); font-size: 13px">
-          把视频拖到下方区域，或点击选择文件。上传成功后会自动填入单文件检查与单文件转码输入框。
-        </p>
-        <input id="upload-input" type="file" accept=".mp4,.mov,.m4v,.mkv,.avi,video/*" hidden />
-        <div id="dropzone" class="dropzone" role="button" tabindex="0">
-          拖拽视频到这里，或点击选择
+          <!-- 批量转换 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">2</span>
+              <h3>批量转换视频</h3>
+              <span class="hint">将不兼容的视频批量转换为标准格式</span>
+            </div>
+            <form id="batch-transcode-form" data-api="/api/batch-transcode">
+              <div class="field-row">
+                <div class="field">
+                  <label>输入文件夹</label>
+                  <input name="input_dir" placeholder="源视频文件夹" required />
+                </div>
+                <div class="field">
+                  <label>输出文件夹</label>
+                  <input name="output_dir" placeholder="转换后保存位置" required />
+                </div>
+              </div>
+
+              <div class="advanced-toggle" id="advanced-toggle-batch">高级选项</div>
+              <div class="advanced-options" id="advanced-batch">
+                <div class="field-row">
+                  <div class="field">
+                    <label>画质参数 (CRF)</label>
+                    <input name="crf" value="22" />
+                  </div>
+                  <div class="field">
+                    <label>转码速度</label>
+                    <select name="preset">
+                      <option value="fast">快速</option>
+                      <option value="medium" selected>平衡</option>
+                      <option value="slow">慢速</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>失败重试次数</label>
+                    <input name="retry" value="2" />
+                  </div>
+                  <div class="field">
+                    <label>并发数量</label>
+                    <input name="workers" value="2" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label>文件类型</label>
+                    <input name="ext" value="mp4,mov,m4v,mkv,avi" />
+                  </div>
+                  <div class="field">
+                    <label>状态文件（断点续传）</label>
+                    <input name="state_file" placeholder="留空自动生成" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>报告保存路径（可选）</label>
+                  <input name="report_json" placeholder="转换完成后生成报告" />
+                </div>
+                <div class="check-row">
+                  <label class="check-item"><input type="checkbox" name="only_incompatible" checked /> 仅转换不兼容的视频</label>
+                  <label class="check-item"><input type="checkbox" name="overwrite" /> 覆盖已存在的文件</label>
+                  <label class="check-item"><input type="checkbox" name="resume" checked /> 断点续传</label>
+                  <label class="check-item"><input type="checkbox" name="dry_run" /> 仅模拟</label>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit">开始批量转换</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 重试失败 -->
+          <div class="card-section">
+            <div class="section-title">
+              <span class="step-num">3</span>
+              <h3>重试失败的任务</h3>
+              <span class="hint">根据之前的报告重新处理失败的视频</span>
+            </div>
+            <form id="retry-form" data-api="/api/retry-failed">
+              <div class="field">
+                <label>失败报告文件</label>
+                <input name="report_file" placeholder="之前生成的报告 JSON 文件" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>重试次数</label>
+                  <input name="retry" value="2" />
+                </div>
+                <div class="field">
+                  <label>并发数量</label>
+                  <input name="workers" value="2" />
+                </div>
+              </div>
+              <div class="check-row">
+                <label class="check-item"><input type="checkbox" name="overwrite" checked /> 覆盖已存在的文件</label>
+                <label class="check-item"><input type="checkbox" name="dry_run" /> 仅模拟</label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="secondary">重试失败项</button>
+              </div>
+            </form>
+          </div>
         </div>
-        <div id="upload-meta" class="upload-meta">尚未上传文件</div>
-      </section>
+      </div>
 
-      <section class="grid">
-        <form class="card" data-api="/api/inspect">
-          <h2>单文件检查（inspect）</h2>
-          <div class="field">
-            <label>输入视频文件</label>
-            <input name="input" placeholder="/path/to/video.mp4" required />
+      <!-- 结果展示 -->
+      <div class="result-card">
+        <div class="result-header">
+          <h3>执行结果</h3>
+          <div class="result-actions">
+            <button id="copy-btn" class="secondary" type="button">复制</button>
+            <button id="clear-btn" class="secondary" type="button">清空</button>
           </div>
-          <button type="submit">开始检查</button>
-        </form>
-
-        <form class="card" data-api="/api/transcode">
-          <h2>单文件转码（transcode）</h2>
-          <div class="field">
-            <label>输入视频文件</label>
-            <input name="input" placeholder="/path/in.mp4" required />
-          </div>
-          <div class="field">
-            <label>输出视频文件</label>
-            <input name="output" placeholder="/path/out.mp4" required />
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>CRF</label>
-              <input name="crf" value="22" />
-            </div>
-            <div class="field">
-              <label>Preset</label>
-              <select name="preset">
-                <option>ultrafast</option>
-                <option>superfast</option>
-                <option>veryfast</option>
-                <option>faster</option>
-                <option>fast</option>
-                <option selected>medium</option>
-                <option>slow</option>
-              </select>
-            </div>
-          </div>
-          <div class="line">
-            <label class="check"><input type="checkbox" name="overwrite" /> 覆盖输出</label>
-            <label class="check"><input type="checkbox" name="dry_run" /> 仅演练</label>
-          </div>
-          <button type="submit">开始转码</button>
-        </form>
-
-        <form class="card" data-api="/api/batch-inspect">
-          <h2>目录扫描（batch-inspect）</h2>
-          <div class="field">
-            <label>输入目录</label>
-            <input name="input_dir" placeholder="/video/input" required />
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>扩展名</label>
-              <input name="ext" value="mp4,mov,m4v,mkv,avi" />
-            </div>
-            <div class="field">
-              <label>报告 JSON（可选）</label>
-              <input name="report_json" placeholder="/video/out/inspect_report.json" />
-            </div>
-          </div>
-          <button type="submit">开始扫描</button>
-        </form>
-
-        <form class="card" data-api="/api/batch-transcode">
-          <h2>目录转码（batch-transcode）</h2>
-          <div class="field">
-            <label>输入目录</label>
-            <input name="input_dir" placeholder="/video/input" required />
-          </div>
-          <div class="field">
-            <label>输出目录</label>
-            <input name="output_dir" placeholder="/video/output" required />
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>扩展名</label>
-              <input name="ext" value="mp4,mov,m4v,mkv,avi" />
-            </div>
-            <div class="field">
-              <label>状态文件（可选）</label>
-              <input name="state_file" placeholder="/video/output/.video_nas_state.json" />
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>CRF</label>
-              <input name="crf" value="22" />
-            </div>
-            <div class="field">
-              <label>Preset</label>
-              <select name="preset">
-                <option>ultrafast</option>
-                <option>superfast</option>
-                <option>veryfast</option>
-                <option>faster</option>
-                <option>fast</option>
-                <option selected>medium</option>
-                <option>slow</option>
-              </select>
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>重试次数</label>
-              <input name="retry" value="2" />
-            </div>
-            <div class="field">
-              <label>并发数</label>
-              <input name="workers" value="2" />
-            </div>
-          </div>
-          <div class="field">
-            <label>报告 JSON（可选）</label>
-            <input name="report_json" placeholder="/video/output/transcode_report.json" />
-          </div>
-          <div class="line">
-            <label class="check"><input type="checkbox" name="only_incompatible" checked /> 只转不兼容</label>
-            <label class="check"><input type="checkbox" name="overwrite" /> 覆盖输出</label>
-            <label class="check"><input type="checkbox" name="resume" checked /> 断点续跑</label>
-            <label class="check"><input type="checkbox" name="dry_run" /> 仅演练</label>
-          </div>
-          <button type="submit">开始批量转码</button>
-        </form>
-
-        <form class="card" data-api="/api/retry-failed">
-          <h2>失败重跑（retry-failed）</h2>
-          <div class="field">
-            <label>失败报告 JSON</label>
-            <input name="report_file" placeholder="/video/output/transcode_report.json" required />
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>重试次数</label>
-              <input name="retry" value="2" />
-            </div>
-            <div class="field">
-              <label>并发数</label>
-              <input name="workers" value="2" />
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label>覆盖 CRF（可选）</label>
-              <input name="crf" placeholder="留空=用报告里的配置" />
-            </div>
-            <div class="field">
-              <label>覆盖 Preset（可选）</label>
-              <select name="preset">
-                <option value="">(使用报告配置)</option>
-                <option>ultrafast</option>
-                <option>superfast</option>
-                <option>veryfast</option>
-                <option>faster</option>
-                <option>fast</option>
-                <option>medium</option>
-                <option>slow</option>
-              </select>
-            </div>
-          </div>
-          <div class="field">
-            <label>重跑报告 JSON（可选）</label>
-            <input name="report_json" placeholder="/video/output/retry_report.json" />
-          </div>
-          <div class="line">
-            <label class="check"><input type="checkbox" name="overwrite" checked /> 覆盖输出</label>
-            <label class="check"><input type="checkbox" name="dry_run" /> 仅演练</label>
-          </div>
-          <button type="submit">开始失败重跑</button>
-        </form>
-      </section>
-
-      <section class="card" style="margin-top: 14px">
-        <h2>执行结果</h2>
-        <pre id="result" class="result"><strong>提示：</strong>在上面的任意表单点击按钮后，这里会显示 API 返回内容。</pre>
-      </section>
+        </div>
+        <div id="result" class="result-body">点击上方按钮后，结果将显示在这里...</div>
+      </div>
     </main>
 
     <script>
-      const resultEl = document.getElementById("result");
-      const statusEl = document.getElementById("status");
+      const FORM_STATE_KEY = "video_nas_toolbox_v3";
+      const ALLOWED_EXTENSIONS = new Set(["mp4", "mov", "m4v", "mkv", "avi"]);
+
+      // DOM 元素
       const dropzoneEl = document.getElementById("dropzone");
       const uploadInputEl = document.getElementById("upload-input");
-      const uploadMetaEl = document.getElementById("upload-meta");
-      const inspectInputEl = document.querySelector('form[data-api="/api/inspect"] input[name="input"]');
-      const transcodeInputEl = document.querySelector('form[data-api="/api/transcode"] input[name="input"]');
-      const transcodeOutputEl = document.querySelector('form[data-api="/api/transcode"] input[name="output"]');
+      const uploadInfoEl = document.getElementById("upload-info");
+      const manualPathEl = document.getElementById("manual-path");
+      const inspectInputEl = document.getElementById("inspect-input");
+      const transcodeInputEl = document.getElementById("transcode-input");
+      const transcodeOutputEl = document.getElementById("transcode-output");
+      const resultEl = document.getElementById("result");
+      const runtimeEl = document.getElementById("runtime");
+      const compatDisplayEl = document.getElementById("compat-display");
+      const healthBtnEl = document.getElementById("health-btn");
+      const copyBtnEl = document.getElementById("copy-btn");
+      const clearBtnEl = document.getElementById("clear-btn");
 
-      function setStatus(message, level = "warn") {
-        statusEl.className = "status";
-        if (level === "ok") statusEl.classList.add("ok");
-        if (level === "bad") statusEl.classList.add("bad");
-        statusEl.textContent = message;
-      }
+      // 状态
+      let isBusy = false;
+      let currentAction = "";
+      let lastUploadedPath = "";
 
-      function formToPayload(form) {
-        const payload = {};
-        const fields = form.querySelectorAll("input,select,textarea");
-        fields.forEach((field) => {
-          if (!field.name) return;
-          if (field.type === "checkbox") {
-            payload[field.name] = field.checked;
-          } else {
-            const value = field.value.trim();
-            if (value !== "") payload[field.name] = value;
-          }
+      // Tab 切换
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
         });
-        return payload;
+      });
+
+      // 高级选项切换
+      document.querySelectorAll(".advanced-toggle").forEach(toggle => {
+        toggle.addEventListener("click", () => {
+          toggle.classList.toggle("open");
+          const targetId = toggle.id.replace("toggle-", "");
+          const optionsEl = document.getElementById(`advanced-${targetId}`);
+          if (optionsEl) optionsEl.classList.toggle("open");
+        });
+      });
+
+      // 时间格式化
+      function timeNow() {
+        return new Date().toLocaleTimeString("zh-CN", { hour12: false });
       }
 
+      // 状态更新
+      function updateStatus(msg, level = "pending") {
+        runtimeEl.textContent = `[${timeNow()}] ${msg}`;
+        runtimeEl.className = `runtime-info status-bar ${level}`;
+      }
+
+      // 结果渲染
+      function renderResult(data) {
+        if (typeof data === "string") {
+          resultEl.textContent = data;
+        } else {
+          resultEl.textContent = JSON.stringify(data, null, 2);
+        }
+      }
+
+      // 文件大小格式化
       function formatSize(bytes) {
         if (!Number.isFinite(bytes) || bytes < 0) return "-";
         if (bytes < 1024) return `${bytes} B`;
@@ -498,151 +872,328 @@
         return `${(mb / 1024).toFixed(2)} GB`;
       }
 
+      // 生成输出路径
       function buildOutputPath(inputPath) {
         const dot = inputPath.lastIndexOf(".");
         if (dot <= 0) return `${inputPath}_nas.mp4`;
         return `${inputPath.slice(0, dot)}_nas.mp4`;
       }
 
-      function fillSingleFileForms(uploadedPath) {
-        if (inspectInputEl) inspectInputEl.value = uploadedPath;
-        if (transcodeInputEl) transcodeInputEl.value = uploadedPath;
-        if (transcodeOutputEl && !transcodeOutputEl.value.trim()) {
-          transcodeOutputEl.value = buildOutputPath(uploadedPath);
+      // 同步文件路径到各表单
+      function syncFilePath(path) {
+        if (!path) return;
+        inspectInputEl.value = path;
+        transcodeInputEl.value = path;
+        manualPathEl.value = path;
+        if (!transcodeOutputEl.value.trim()) {
+          transcodeOutputEl.value = buildOutputPath(path);
         }
       }
 
-      function setDropzoneState(mode) {
-        dropzoneEl.classList.remove("dragover", "uploading");
-        if (mode) dropzoneEl.classList.add(mode);
+      // 检查文件类型
+      function isAcceptedFile(file) {
+        if (!file || !file.name) return false;
+        if (String(file.type || "").startsWith("video/")) return true;
+        const ext = file.name.toLowerCase().split(".").pop() || "";
+        return ALLOWED_EXTENSIONS.has(ext);
       }
 
-      async function uploadVideo(file) {
-        if (!file) return;
+      // 上传文件
+      async function uploadFile(file) {
+        if (!isAcceptedFile(file)) {
+          updateStatus("不支持的文件类型", "bad");
+          return;
+        }
 
-        setDropzoneState("uploading");
-        setStatus(`上传中：${file.name}`, "warn");
-        uploadMetaEl.textContent = `上传中：${file.name}（${formatSize(file.size)}）`;
+        if (isBusy) {
+          updateStatus("请等待当前任务完成", "pending");
+          return;
+        }
+
+        isBusy = true;
+        dropzoneEl.classList.add("uploading", "disabled");
+        uploadInfoEl.style.display = "block";
+        uploadInfoEl.textContent = `上传中: ${file.name} (${formatSize(file.size)})`;
+        updateStatus(`正在上传 ${file.name}...`, "pending");
 
         try {
           const url = `/api/upload?filename=${encodeURIComponent(file.name)}`;
-          const response = await fetch(url, {
+          const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": file.type || "application/octet-stream" },
-            body: file,
+            body: file
           });
-          const text = await response.text();
-          let data;
-          try {
-            data = JSON.parse(text);
-          } catch {
-            data = { raw: text };
-          }
 
-          resultEl.textContent = JSON.stringify(data, null, 2);
+          const data = await res.json();
+          renderResult(data);
 
-          if (!response.ok) {
-            throw new Error(data.error || `HTTP ${response.status}`);
-          }
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
           const uploadedPath = data?.result?.file;
-          if (!uploadedPath) {
-            throw new Error("上传成功但未返回 file 路径");
-          }
+          if (!uploadedPath) throw new Error("未返回文件路径");
 
-          fillSingleFileForms(uploadedPath);
-          uploadMetaEl.textContent = `已上传：${file.name} -> ${uploadedPath}（${formatSize(file.size)}）`;
-          setStatus(`上传成功：${file.name}`, "ok");
-        } catch (error) {
-          uploadMetaEl.textContent = `上传失败：${file.name}`;
-          resultEl.textContent = String(error.stack || error);
-          setStatus(`上传失败：${error.message}`, "bad");
+          lastUploadedPath = uploadedPath;
+          syncFilePath(uploadedPath);
+          uploadInfoEl.textContent = `已上传: ${file.name} → ${uploadedPath}`;
+          updateStatus("上传成功", "ok");
+          saveState();
+        } catch (err) {
+          uploadInfoEl.textContent = `上传失败: ${err.message}`;
+          updateStatus(`上传失败: ${err.message}`, "bad");
+          renderResult(String(err.stack || err));
         } finally {
-          setDropzoneState("");
+          isBusy = false;
+          dropzoneEl.classList.remove("uploading", "disabled");
         }
       }
 
-      async function postJson(url, payload) {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = { raw: text };
-        }
-        return { ok: res.ok, status: res.status, data };
-      }
-
-      async function handleSubmit(event) {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const api = form.dataset.api;
-        const payload = formToPayload(form);
-
-        setStatus(`执行中：${api}`, "warn");
-        resultEl.textContent = JSON.stringify({ api, payload }, null, 2);
-
-        try {
-          const response = await postJson(api, payload);
-          resultEl.textContent = JSON.stringify(response.data, null, 2);
-          if (response.ok) {
-            setStatus(`执行完成：${api}`, "ok");
-          } else {
-            setStatus(`执行失败（HTTP ${response.status}）：${api}`, "bad");
-          }
-        } catch (error) {
-          setStatus(`请求失败：${error.message}`, "bad");
-          resultEl.textContent = String(error.stack || error);
-        }
-      }
-
-      document.querySelectorAll("form[data-api]").forEach((form) => {
-        form.addEventListener("submit", handleSubmit);
-      });
-
-      ["dragenter", "dragover"].forEach((eventName) => {
-        dropzoneEl.addEventListener(eventName, (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          setDropzoneState("dragover");
+      // 拖拽事件
+      ["dragenter", "dragover"].forEach(evt => {
+        dropzoneEl.addEventListener(evt, e => {
+          e.preventDefault();
+          if (!isBusy) dropzoneEl.classList.add("dragover");
         });
       });
 
-      ["dragleave", "dragend", "drop"].forEach((eventName) => {
-        dropzoneEl.addEventListener(eventName, (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (eventName !== "drop") setDropzoneState("");
+      ["dragleave", "dragend", "drop"].forEach(evt => {
+        dropzoneEl.addEventListener(evt, e => {
+          e.preventDefault();
+          dropzoneEl.classList.remove("dragover");
         });
       });
 
-      dropzoneEl.addEventListener("drop", (event) => {
-        const files = event.dataTransfer?.files;
-        if (!files || files.length === 0) return;
-        uploadVideo(files[0]);
+      dropzoneEl.addEventListener("drop", e => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) uploadFile(file);
       });
 
       dropzoneEl.addEventListener("click", () => {
-        uploadInputEl.click();
+        if (!isBusy) uploadInputEl.click();
       });
 
-      dropzoneEl.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          uploadInputEl.click();
+      uploadInputEl.addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (file) uploadFile(file);
+        e.target.value = "";
+      });
+
+      // 手动路径输入
+      manualPathEl.addEventListener("change", () => {
+        syncFilePath(manualPathEl.value.trim());
+      });
+
+      // 表单提交
+      async function submitForm(form, actionName) {
+        if (isBusy) {
+          updateStatus("请等待当前任务完成", "pending");
+          return;
+        }
+
+        // 同步隐藏字段
+        if (form.id === "inspect-form" || form.id === "transcode-form") {
+          const path = manualPathEl.value.trim() || lastUploadedPath;
+          if (!path) {
+            updateStatus("请先选择或上传视频文件", "bad");
+            return;
+          }
+          form.querySelector('input[name="input"]').value = path;
+        }
+
+        const payload = {};
+        form.querySelectorAll("input,select,textarea").forEach(field => {
+          if (!field.name) return;
+          if (field.type === "checkbox") {
+            payload[field.name] = field.checked;
+          } else if (field.value.trim()) {
+            payload[field.name] = field.value.trim();
+          }
+        });
+
+        const api = form.dataset.api;
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+
+        isBusy = true;
+        currentAction = actionName;
+        btn.disabled = true;
+        btn.textContent = "处理中...";
+        updateStatus(`正在${actionName}...`, "pending");
+        renderResult({ api, payload, status: "请求中..." });
+
+        const startTime = performance.now();
+
+        try {
+          const res = await fetch(api, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          renderResult(data);
+
+          const elapsed = Math.round(performance.now() - startTime);
+
+          if (res.ok) {
+            updateStatus(`${actionName}完成，耗时 ${elapsed}ms`, "ok");
+            // 检查结果并显示兼容性
+            if (api === "/api/inspect" && data.result) {
+              showCompatResult(data.result);
+            }
+          } else {
+            updateStatus(`${actionName}失败: ${data.error || res.status}`, "bad");
+          }
+
+          saveState();
+        } catch (err) {
+          updateStatus(`请求失败: ${err.message}`, "bad");
+          renderResult(String(err.stack || err));
+        } finally {
+          isBusy = false;
+          currentAction = "";
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }
+      }
+
+      // 显示兼容性结果
+      function showCompatResult(result) {
+        const isOk = result.nas_compatible;
+        const reasons = result.reasons || [];
+
+        let html = `<div class="compat-result ${isOk ? 'ok' : 'bad'}">`;
+        html += `<div class="compat-title ${isOk ? 'ok' : 'bad'}">`;
+        html += isOk ? '✓ 视频兼容 NAS 播放' : '✗ 视频不兼容 NAS 播放';
+        html += '</div><div class="compat-detail">';
+
+        if (result.video) {
+          html += `视频: <code>${result.video.codec || '-'}</code> `;
+          html += `${result.video.width || '?'}x${result.video.height || '?'} `;
+          if (result.video.profile) html += `<code>${result.video.profile}</code>`;
+        }
+        if (result.audio) {
+          html += `<br>音频: <code>${result.audio.codec || '-'}</code>`;
+        }
+        if (!isOk && reasons.length > 0) {
+          html += `<br><br>问题: ${reasons.join(', ')}`;
+        }
+
+        html += '</div></div>';
+        compatDisplayEl.innerHTML = html;
+        compatDisplayEl.style.display = "block";
+      }
+
+      // 绑定表单提交
+      document.getElementById("inspect-form").addEventListener("submit", e => {
+        e.preventDefault();
+        submitForm(e.target, "检查视频");
+      });
+
+      document.getElementById("transcode-form").addEventListener("submit", e => {
+        e.preventDefault();
+        submitForm(e.target, "转换视频");
+      });
+
+      document.getElementById("batch-inspect-form").addEventListener("submit", e => {
+        e.preventDefault();
+        submitForm(e.target, "批量扫描");
+      });
+
+      document.getElementById("batch-transcode-form").addEventListener("submit", e => {
+        e.preventDefault();
+        submitForm(e.target, "批量转换");
+      });
+
+      document.getElementById("retry-form").addEventListener("submit", e => {
+        e.preventDefault();
+        submitForm(e.target, "重试失败项");
+      });
+
+      // 健康检查
+      healthBtnEl.addEventListener("click", async () => {
+        if (isBusy) return;
+        healthBtnEl.disabled = true;
+        updateStatus("检查服务状态...", "pending");
+
+        try {
+          const res = await fetch("/api/health");
+          const data = await res.json();
+          renderResult({ api: "/api/health", status: res.status, data });
+          updateStatus(res.ok ? "服务正常运行" : `服务异常 (${res.status})`, res.ok ? "ok" : "bad");
+        } catch (err) {
+          updateStatus(`服务连接失败: ${err.message}`, "bad");
+          renderResult(String(err));
+        } finally {
+          healthBtnEl.disabled = false;
         }
       });
 
-      uploadInputEl.addEventListener("change", (event) => {
-        const file = event.target.files && event.target.files[0];
-        if (file) uploadVideo(file);
-        event.target.value = "";
+      // 复制结果
+      copyBtnEl.addEventListener("click", async () => {
+        const text = resultEl.textContent;
+        if (!text) return;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          updateStatus("已复制到剪贴板", "ok");
+        } catch {
+          updateStatus("复制失败", "bad");
+        }
       });
+
+      // 清空结果
+      clearBtnEl.addEventListener("click", () => {
+        resultEl.textContent = "点击上方按钮后，结果将显示在这里...";
+        compatDisplayEl.style.display = "none";
+        updateStatus("结果已清空", "pending");
+      });
+
+      // 状态保存/恢复
+      function saveState() {
+        try {
+          const state = {
+            lastUploadedPath,
+            manualPath: manualPathEl.value,
+            uploadInfo: uploadInfoEl.textContent
+          };
+          localStorage.setItem(FORM_STATE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function restoreState() {
+        try {
+          const raw = localStorage.getItem(FORM_STATE_KEY);
+          if (!raw) return;
+
+          const state = JSON.parse(raw);
+          if (state.lastUploadedPath) {
+            lastUploadedPath = state.lastUploadedPath;
+            syncFilePath(lastUploadedPath);
+          }
+          if (state.manualPath) {
+            manualPathEl.value = state.manualPath;
+          }
+          if (state.uploadInfo) {
+            uploadInfoEl.textContent = state.uploadInfo;
+            uploadInfoEl.style.display = "block";
+          }
+        } catch {}
+      }
+
+      // 快捷键 Ctrl+Enter 提交
+      document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          const form = e.target.closest("form");
+          if (form) {
+            e.preventDefault();
+            form.requestSubmit();
+          }
+        }
+      });
+
+      // 初始化
+      restoreState();
+      updateStatus("就绪", "ok");
     </script>
   </body>
 </html>

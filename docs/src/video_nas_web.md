@@ -71,23 +71,28 @@
 
 ---
 
-## 2026-03-05 新增：EXE 资源路径兼容
+## 2026-03-05 新增：打包后 Web 页面选择策略（支持直接用项目 web）
 
-为了 PyInstaller 打包后还能正常开网页，这次把路径策略拆成两套：
+现在服务启动时会按优先级找 `web/index.html`，不是死板只用包内资源。
 
-- `runtime_root_dir`：用来找只读资源（`web` 静态文件）
-  - 开发态：项目根目录
-  - 打包态：`_MEIPASS`（PyInstaller 临时解包目录）
-- `app_home_dir`：用来放可写数据（上传视频）
-  - 开发态：项目根目录
-  - 打包态：用户目录下 `video-nas-uploads`
-  - 可用 `VIDEO_NAS_UPLOAD_DIR` 自定义
+优先级如下（从高到低）：
 
-这样做的好处是：
+1. 环境变量 `VIDEO_NAS_WEB_DIR` 指定目录（必须包含 `index.html`）
+2. EXE 同级目录下的 `web/`
+3. EXE 上级目录链里的 `web/`（最多往上找 4 层）
+4. 开发态项目根目录的 `web/`
+5. PyInstaller 解包目录 `_MEIPASS/web`（最后兜底）
 
-- 打包后静态页面不丢
-- 上传文件不会写进只读解包目录
-- 客户机权限更稳，不容易因为目录权限失败
+这意味着：
+
+- 你把 EXE 放在项目 `dist` 下运行时，会优先命中项目根目录的 `web/`
+- 你改 `项目/web/index.html` 后，重启 EXE 就会直接看到新页面
+- 只有外部找不到可用页面时，才回退到包内页面
+
+另外保留了上传目录策略：
+
+- `app_home_dir` 仍负责可写数据（上传视频）
+- 可用 `VIDEO_NAS_UPLOAD_DIR` 覆盖上传落盘目录
 
 ---
 
@@ -200,7 +205,9 @@ mindmap
       路径校验
       日志捕获
       运行时路径分离
-      runtime_root_dir 读资源
+      resolve_web_dir 多级查找
+      VIDEO_NAS_WEB_DIR 手动指定
+      runtime_root_dir 包内兜底
       app_home_dir 写上传
       RuntimeError -> 400
       FileNotFoundError -> 400

@@ -27,11 +27,50 @@ from video_nas_tool import first_stream
 from video_nas_tool import retry_failed_from_report
 from video_nas_tool import valid_extensions
 
+def source_root_dir() -> Path:
+    return Path(__file__).resolve().parent.parent
+
+
 def runtime_root_dir() -> Path:
     # PyInstaller onefile extracts bundled data into _MEIPASS.
     if meipass := getattr(sys, "_MEIPASS", None):
         return Path(meipass).resolve()
-    return Path(__file__).resolve().parent.parent
+    return source_root_dir()
+
+
+def resolve_web_dir() -> Path:
+    custom_web_dir = os.environ.get("VIDEO_NAS_WEB_DIR", "").strip()
+    if custom_web_dir:
+        custom_path = Path(custom_web_dir).expanduser().resolve()
+        if (custom_path / "index.html").is_file():
+            return custom_path
+        raise RuntimeError(f"VIDEO_NAS_WEB_DIR missing index.html: {custom_path}")
+
+    runtime_web_dir = runtime_root_dir() / "web"
+    source_web_dir = source_root_dir() / "web"
+
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        candidates.append(exe_dir / "web")
+
+        parent_dir = exe_dir
+        for _ in range(4):
+            parent_dir = parent_dir.parent
+            candidates.append(parent_dir / "web")
+
+    candidates.extend([source_web_dir, runtime_web_dir])
+
+    seen: set[str] = set()
+    for candidate in candidates:
+        marker = str(candidate)
+        if marker in seen:
+            continue
+        seen.add(marker)
+        if (candidate / "index.html").is_file():
+            return candidate.resolve()
+
+    return runtime_web_dir
 
 
 def app_home_dir() -> Path:
@@ -39,12 +78,12 @@ def app_home_dir() -> Path:
         return Path(custom_upload_dir).expanduser().resolve()
     if getattr(sys, "frozen", False):
         return Path.home().resolve() / "video-nas-uploads"
-    return Path(__file__).resolve().parent.parent
+    return source_root_dir()
 
 
 ROOT_DIR = runtime_root_dir()
 APP_HOME_DIR = app_home_dir()
-WEB_DIR = ROOT_DIR / "web"
+WEB_DIR = resolve_web_dir()
 UPLOAD_DIR = APP_HOME_DIR / ".uploads"
 DEFAULT_EXT_TEXT = "mp4,mov,m4v,mkv,avi"
 UPLOAD_CHUNK_SIZE = 1024 * 1024
@@ -461,10 +500,15 @@ def main() -> int:
     if not WEB_DIR.exists():
         raise RuntimeError(f"web directory not found: {WEB_DIR}")
 
+    index_file = WEB_DIR / "index.html"
+    if not index_file.is_file():
+        raise RuntimeError(f"web index not found: {index_file}")
+
     address = (args.host, args.port)
     server = ThreadingHTTPServer(address, NasWebHandler)
     print(f"Open: http://{args.host}:{args.port}")
     print(f"Web root: {WEB_DIR}")
+    print(f"Runtime root: {ROOT_DIR}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
